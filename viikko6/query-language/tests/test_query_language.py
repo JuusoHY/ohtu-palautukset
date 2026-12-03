@@ -1,4 +1,4 @@
-"""Viikon 6 tehtavien 3-6 yksikkotestit."""
+"""Viikon 6 tehtavien 3-7 yksikkotestit."""
 
 import unittest
 
@@ -7,6 +7,7 @@ from matchers import (
     All, And, Not, Or, PlaysIn, HasAtLeast, HasFewerThan
 )
 from query_builder import QueryBuilder
+from query_parser import parse
 
 
 class TestQueryLanguage(unittest.TestCase):
@@ -30,6 +31,146 @@ class TestQueryLanguage(unittest.TestCase):
             for player in self.players
             if matcher.test(player)
         ]
+
+    def test_parse_atomic_conditions(self):
+        cases = [
+            ("team = NYR", [
+                "Alexis Lafreniere",
+                "Jonny Brodzinski",
+                "Adam Fox",
+                "NYR nolla",
+                "NYR yksi",
+                "NYR kaksikymmenta",
+            ]),
+            ("goals >= 10", [
+                "Alexis Lafreniere",
+                "Jonny Brodzinski",
+                "Adam Fox",
+                "NYR kaksikymmenta",
+                "Connor McDavid",
+            ]),
+            ("assists >= 10", [
+                "Alexis Lafreniere",
+                "Adam Fox",
+                "NYR yksi",
+                "Egor Zamula",
+                "Connor McDavid",
+            ]),
+            ("points >= 50", [
+                "Adam Fox",
+                "Connor McDavid",
+            ]),
+            ("goals < 10", [
+                "NYR nolla",
+                "NYR yksi",
+                "Egor Zamula",
+                "PHI muu",
+                "EDM muu",
+            ]),
+            ("assists < 10", [
+                "Jonny Brodzinski",
+                "NYR nolla",
+                "NYR kaksikymmenta",
+                "PHI muu",
+                "EDM muu",
+            ]),
+            ("points < 50", [
+                "Alexis Lafreniere",
+                "Jonny Brodzinski",
+                "NYR nolla",
+                "NYR yksi",
+                "NYR kaksikymmenta",
+                "Egor Zamula",
+                "PHI muu",
+                "EDM muu",
+            ]),
+        ]
+
+        for condition, expected in cases:
+            with self.subTest(condition=condition):
+                self.assertEqual(self.selected(parse(condition)), expected)
+
+    def test_parse_rejects_invalid_atomic_conditions(self):
+        invalid_queries = [
+            "",
+            "   ",
+            None,
+            42,
+            "team >= NYR",
+            "goals > 10",
+            "points = 50",
+            "unknown >= 10",
+            "goals >= -1",
+            "assists >= 1.5",
+        ]
+
+        for query in invalid_queries:
+            with self.subTest(query=query):
+                with self.assertRaises(ValueError):
+                    parse(query)
+
+    def test_parse_and_returns_nyr_players_in_goals_range(self):
+        matcher = parse(
+            "team = NYR and goals >= 10 and goals < 20"
+        )
+
+        self.assertEqual(
+            self.selected(matcher),
+            [
+                "Alexis Lafreniere",
+                "Jonny Brodzinski",
+                "Adam Fox",
+            ]
+        )
+
+    def test_parse_rejects_malformed_and_conditions(self):
+        for query in (
+            "team = NYR and",
+            "and goals >= 10",
+            "team = NYR and and goals >= 10",
+        ):
+            with self.subTest(query=query):
+                with self.assertRaises(ValueError):
+                    parse(query)
+
+    def test_parse_or_with_and_precedence(self):
+        matcher = parse(
+            "team = NYR or goals >= 20 and assists >= 50"
+        )
+
+        self.assertEqual(
+            self.selected(matcher),
+            [
+                "Alexis Lafreniere",
+                "Jonny Brodzinski",
+                "Adam Fox",
+                "NYR nolla",
+                "NYR yksi",
+                "NYR kaksikymmenta",
+                "Connor McDavid",
+            ]
+        )
+
+    def test_parse_course_one_of_query(self):
+        matcher = parse(
+            "team = PHI and assists >= 10 and goals < 10 "
+            "or team = EDM and points >= 50"
+        )
+
+        self.assertEqual(
+            self.selected(matcher),
+            ["Egor Zamula", "Connor McDavid"]
+        )
+
+    def test_parse_rejects_malformed_or_conditions(self):
+        for query in (
+            "or team = NYR",
+            "team = NYR or",
+            "team = NYR or or team = EDM",
+        ):
+            with self.subTest(query=query):
+                with self.assertRaises(ValueError):
+                    parse(query)
 
     def test_all(self):
         self.assertEqual(

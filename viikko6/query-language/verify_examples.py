@@ -11,6 +11,7 @@ from player_reader import PlayerReader
 from statistics import Statistics
 from matchers import All, And, Not, Or, HasAtLeast, HasFewerThan, PlaysIn
 from query_builder import QueryBuilder
+from query_parser import parse
 
 
 URL = "https://studies.cs.helsinki.fi/nhlstats/2024-25/players.txt"
@@ -157,6 +158,43 @@ def main():
                     .has_at_least(50, "points")
                 )
                 .build()
+            ),
+            [
+                "Egor Zamula",
+                "Connor McDavid",
+                "Evan Bouchard",
+                "Rasmus Ristolainen",
+                "Nick Seeler",
+                "Leon Draisaitl",
+                "Cam York",
+                "Jamie Drysdale",
+                "Travis Sanheim",
+            ]
+        )
+
+        check(
+            "Tehtava 7: parse ja AND",
+            names(
+                stats,
+                parse(
+                    "team = NYR and goals >= 10 and goals < 20"
+                )
+            ),
+            [
+                "Alexis Lafrenière",
+                "Jonny Brodzinski",
+                "Adam Fox",
+            ]
+        )
+
+        check(
+            "Tehtava 7: parse ja OR",
+            names(
+                stats,
+                parse(
+                    "team = PHI and assists >= 10 and goals < 10 "
+                    "or team = EDM and points >= 50"
+                )
             ),
             [
                 "Egor Zamula",
