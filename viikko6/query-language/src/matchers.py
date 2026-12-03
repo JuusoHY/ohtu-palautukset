@@ -27,3 +27,42 @@ class HasAtLeast:
         player_value = getattr(player, self._attr)
 
         return player_value >= self._value
+
+class All:
+    """Ehto, joka hyvaksyy jokaisen pelaajan."""
+
+    def test(self, player):
+        return True
+
+
+class Not:
+    """Kaantaa annetun ehdon totuusarvon."""
+
+    def __init__(self, matcher):
+        self._matcher = matcher
+
+    def test(self, player):
+        return not self._matcher.test(player)
+
+
+class HasFewerThan:
+    """Tarkistaa, etta attribuutti alittaa rajan."""
+
+    def __init__(self, value, attr):
+        self._matcher = HasAtLeast(value, attr)
+
+    def test(self, player):
+        return not self._matcher.test(player)
+
+
+class Or:
+    """Tosi, jos vahintaan yksi ehdoista on tosi."""
+
+    def __init__(self, *matchers):
+        self._matchers = matchers
+
+    def test(self, player):
+        return any(
+            matcher.test(player)
+            for matcher in self._matchers
+        )
