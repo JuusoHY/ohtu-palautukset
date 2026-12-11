@@ -70,23 +70,43 @@ New Game Resets The Score
     Start Game    Ihminen vastaan ihminen
     Wait Until Page Contains    Kierroksia pelattu: 0
 
-Human Versus Human Ends At Five Wins
+Human Versus Human Ends At Three Zero
     Start Game    Ihminen vastaan ihminen
-    FOR    ${score}    IN RANGE    1    6
-        Select From List By Value    id=ekan_siirto    k
-        Select From List By Value    id=tokan_siirto    s
-        Click Button    Pelaa kierros
-        Wait Until Page Contains    Pelitilanne: ${score} - 0
-        Wait Until Page Contains    Kierroksia pelattu: ${score}
-    END
+    Play Human Round    k    s    1 - 0    1
+    Play Human Round    k    s    2 - 0    2
+    Page Should Contain Button    Pelaa kierros
+    Play Human Round    k    s    3 - 0    3
     Wait Until Page Contains    Peli päättyi!
-    Wait Until Page Contains    Lopputulos: 5 - 0
+    Wait Until Page Contains    Lopputulos: 3 - 0
     Wait Until Page Contains    Ensimmäinen pelaaja voitti pelin!
     Page Should Not Contain Element    id=ekan_siirto
     Page Should Not Contain Button    Pelaa kierros
     Click Button    Aloita uusi peli
     Wait Until Page Contains Element    id=pelimuoto
     Page Should Not Contain    Pelitilanne:
+
+Human Versus Human Continues Until Two Point Lead
+    Start Game    Ihminen vastaan ihminen
+    Play Human Round    k    s    1 - 0    1
+    Play Human Round    k    s    2 - 0    2
+    Play Human Round    k    p    2 - 1    3
+    Play Human Round    k    p    2 - 2    4
+    Play Human Round    k    s    3 - 2    5
+    Page Should Contain Button    Pelaa kierros
+    Page Should Not Contain    Peli päättyi!
+    Play Human Round    k    p    3 - 3    6
+    Play Human Round    k    s    4 - 3    7
+    Play Human Round    k    p    4 - 4    8
+    Play Human Round    k    s    5 - 4    9
+    Page Should Contain Button    Pelaa kierros
+    Page Should Not Contain    Peli päättyi!
+    Play Human Round    k    p    5 - 5    10
+    Play Human Round    k    s    6 - 5    11
+    Play Human Round    k    s    7 - 5    12
+    Wait Until Page Contains    Peli päättyi!
+    Wait Until Page Contains    Lopputulos: 7 - 5
+    Wait Until Page Contains    Ensimmäinen pelaaja voitti pelin!
+    Page Should Not Contain Button    Pelaa kierros
 
 *** Keywords ***
 Reset Game
@@ -102,3 +122,11 @@ Start Game
     Select From List By Label    id=pelimuoto    ${game_mode}
     Click Button    Aloita peli
     Wait Until Page Contains Element    id=ekan_siirto
+
+Play Human Round
+    [Arguments]    ${first_move}    ${second_move}    ${score}    ${round_number}
+    Select From List By Value    id=ekan_siirto    ${first_move}
+    Select From List By Value    id=tokan_siirto    ${second_move}
+    Click Button    Pelaa kierros
+    Wait Until Page Contains    Pelitilanne: ${score}
+    Wait Until Page Contains    Kierroksia pelattu: ${round_number}

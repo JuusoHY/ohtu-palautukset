@@ -38,6 +38,7 @@ class TestWebPeli(unittest.TestCase):
         sivu = self.client.get("/").get_data(as_text=True)
         self.assertIn("Pelitilanne: 1 - 0", sivu)
         self.assertIn("Tasapelit: 1", sivu)
+        self.assertIn("Kierroksia pelattu: 2", sivu)
         self.assertIn("Tasapeli.", sivu)
 
     def test_tietokoneen_siirto_tulos_ja_pisteet_nakyvat(self):
@@ -91,33 +92,36 @@ class TestWebPeli(unittest.TestCase):
         self.assertIn("Pelitilanne: 0 - 0", sivu)
         self.assertIn("Kierroksia pelattu: 0", sivu)
 
-    def test_viisi_voittoa_paattavat_pelin_kaikissa_pelimuodoissa(self):
-        for pelimuoto in ("a", "b", "c"):
+    def test_uusi_lopetusehto_toimii_kaikissa_pelimuodoissa(self):
+        pelit = {
+            "a": ([("k", "s")] * 3, "Pelitilanne: 3 - 0"),
+            "b": ([("k", None), ("p", None), ("s", None)], "Pelitilanne: 0 - 3"),
+            "c": ([("p", None), ("p", None), ("k", None)], "Pelitilanne: 3 - 0"),
+        }
+
+        for pelimuoto, (siirtosarja, lopputulos) in pelit.items():
             with self.subTest(pelimuoto=pelimuoto):
                 self.client = app.test_client()
                 self.aloita_peli(pelimuoto)
 
-                for _ in range(20):
-                    siirrot = {"ekan_siirto": "k"}
-                    if pelimuoto == "a":
-                        siirrot["tokan_siirto"] = "s"
+                for eka, toka in siirtosarja:
+                    siirrot = {"ekan_siirto": eka}
+                    if toka is not None:
+                        siirrot["tokan_siirto"] = toka
                     self.client.post("/kierros", data=siirrot)
                     sivu = self.client.get("/").get_data(as_text=True)
                     if "Peli päättyi!" in sivu:
                         break
-                else:
-                    self.fail(f"Pelimuoto {pelimuoto} ei päättynyt viiteen voittoon.")
 
-                tulos = re.search(r"Pelitilanne: (\d+) - (\d+)", sivu)
-                self.assertIsNotNone(tulos)
-                self.assertEqual(max(map(int, tulos.groups())), 5)
+                self.assertIn("Peli päättyi!", sivu)
+                self.assertIn(lopputulos, sivu)
                 self.assertIn("voitti pelin!", sivu)
                 self.assertNotIn('name="ekan_siirto"', sivu)
-                kierrokset = re.search(r"Kierroksia pelattu: (\d+)", sivu)
-                self.assertIsNotNone(kierrokset)
-                self.assertGreater(int(kierrokset.group(1)), 0)
+                kierroslaskuri = re.search(r"Kierroksia pelattu: (\d+)", sivu)
+                self.assertIsNotNone(kierroslaskuri)
+                self.assertEqual(int(kierroslaskuri.group(1)), len(siirtosarja))
 
-                pisteet_ennen = tulos.groups()
+                pisteet_ennen = re.search(r"Pelitilanne: (\d+) - (\d+)", sivu).groups()
                 self.client.post("/kierros", data={"ekan_siirto": "k", "tokan_siirto": "s"})
                 sivu = self.client.get("/").get_data(as_text=True)
                 tulos_jalkeen = re.search(r"Pelitilanne: (\d+) - (\d+)", sivu)
@@ -125,7 +129,7 @@ class TestWebPeli(unittest.TestCase):
 
                 self.assertIn("Peli on jo päättynyt", sivu)
                 self.assertEqual(tulos_jalkeen.groups(), pisteet_ennen)
-                self.assertEqual(kierrokset_jalkeen.group(1), kierrokset.group(1))
+                self.assertEqual(kierrokset_jalkeen.group(1), kierroslaskuri.group(1))
 
     def test_kierroslaskuri_alkaa_nollasta_ja_kasvaa_kaikissa_pelimuodoissa(self):
         for pelimuoto in ("a", "b", "c"):

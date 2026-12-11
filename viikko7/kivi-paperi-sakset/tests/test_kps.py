@@ -22,6 +22,22 @@ class TestKiviPaperiSakset(unittest.TestCase):
 
         return tuloste.getvalue()
 
+    def _tuomari_tuloksella(self, ekan_pisteet, tokan_pisteet):
+        tuomari = Tuomari()
+        tasaiset_voittokierrokset = min(ekan_pisteet, tokan_pisteet)
+
+        for _ in range(tasaiset_voittokierrokset):
+            tuomari.kirjaa_siirto("k", "s")
+            tuomari.kirjaa_siirto("k", "p")
+
+        for _ in range(ekan_pisteet - tasaiset_voittokierrokset):
+            tuomari.kirjaa_siirto("k", "s")
+
+        for _ in range(tokan_pisteet - tasaiset_voittokierrokset):
+            tuomari.kirjaa_siirto("k", "p")
+
+        return tuomari
+
     def test_tehdas_luo_oikeat_pelit(self):
         self.assertIs(type(luo_peli("a")), KPSPelaajaVsPelaaja)
         self.assertIs(type(luo_peli("b")), KPSTekoaly)
@@ -58,13 +74,13 @@ class TestKiviPaperiSakset(unittest.TestCase):
 
         self.assertIn("Pelitilanne: 0 - 0", tuloste)
 
-    def test_konsolipeli_loppuu_viiteen_voittoon(self):
+    def test_konsolipeli_loppuu_kolmen_voiton_johdolla(self):
         tuloste = self._pelin_tuloste(
             KPSPelaajaVsPelaaja(),
-            ["k", "s"] * 5
+            ["k", "s"] * 3
         )
 
-        self.assertIn("Pelitilanne: 5 - 0", tuloste)
+        self.assertIn("Pelitilanne: 3 - 0", tuloste)
         self.assertIn("Pelaaja 1 voitti pelin!", tuloste)
 
     def test_helppo_tekoaly_pelaa_vuorotellen(self):
@@ -141,26 +157,36 @@ class TestKiviPaperiSakset(unittest.TestCase):
         self.assertEqual(tuomari.tasapelit, 1)
         self.assertEqual(tuomari.kierroksia, 2)
 
-    def test_viides_voitto_paataa_pelin(self):
-        tuomari = Tuomari()
+    def test_lopetusehto_eri_pistelukemilla(self):
+        tilanteet = (
+            ((2, 0), False),
+            ((3, 0), True),
+            ((3, 1), True),
+            ((3, 2), False),
+            ((4, 3), False),
+            ((5, 4), False),
+            ((5, 3), True),
+            ((7, 5), True),
+            ((0, 2), False),
+            ((0, 3), True),
+            ((1, 3), True),
+            ((2, 3), False),
+            ((3, 4), False),
+            ((4, 5), False),
+            ((3, 5), True),
+            ((5, 7), True),
+        )
 
-        for _ in range(4):
-            tuomari.kirjaa_siirto("k", "s")
+        for (ekan_pisteet, tokan_pisteet), paattynyt in tilanteet:
+            with self.subTest(pisteet=(ekan_pisteet, tokan_pisteet)):
+                tuomari = self._tuomari_tuloksella(ekan_pisteet, tokan_pisteet)
+                self.assertEqual(tuomari.peli_paattynyt, paattynyt)
 
-        self.assertFalse(tuomari.peli_paattynyt)
-        self.assertIsNone(tuomari.voittaja)
-
-        tuomari.kirjaa_siirto("k", "s")
-
-        self.assertTrue(tuomari.peli_paattynyt)
-        self.assertEqual(tuomari.voittaja, "eka")
-
-        toinen_tuomari = Tuomari()
-        for _ in range(5):
-            toinen_tuomari.kirjaa_siirto("k", "p")
-
-        self.assertTrue(toinen_tuomari.peli_paattynyt)
-        self.assertEqual(toinen_tuomari.voittaja, "toka")
+                if paattynyt:
+                    voittaja = "eka" if ekan_pisteet > tokan_pisteet else "toka"
+                    self.assertEqual(tuomari.voittaja, voittaja)
+                else:
+                    self.assertIsNone(tuomari.voittaja)
 
     def test_tasapelit_eivat_kasvata_voittoja_eivatka_paata_pelia(self):
         tuomari = Tuomari()
@@ -177,16 +203,15 @@ class TestKiviPaperiSakset(unittest.TestCase):
         peli = KPSTekoaly()
         tekoaly = Mock()
         peli._tekoaly = tekoaly
-        tuomari = Tuomari()
-        for _ in range(5):
-            tuomari.kirjaa_siirto("k", "s")
+        tuomari = self._tuomari_tuloksella(3, 0)
 
         with self.assertRaisesRegex(ValueError, "Peli on jo päättynyt"):
             peli.pelaa_kierros("k", tuomari=tuomari)
 
         tekoaly.anna_siirto.assert_not_called()
-        self.assertEqual(tuomari.ekan_pisteet, 5)
+        self.assertEqual(tuomari.ekan_pisteet, 3)
         self.assertEqual(tuomari.tokan_pisteet, 0)
+        self.assertEqual(tuomari.kierroksia, 3)
 
 
 if __name__ == "__main__":

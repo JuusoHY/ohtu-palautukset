@@ -10,8 +10,10 @@ uv run python src/web.py
 
 Peli toimii paikallisesti osoitteessa http://127.0.0.1:5001. Valitse ensin
 pelimuoto: ihminen vastaan ihminen, helppo tekoäly tai parannettu tekoäly.
-Peli päättyy, kun jompikumpi pelaaja saavuttaa viisi voittoa. Tasapelit eivät
-kasvata voittojen määrää. Päättyneen pelin jälkeen voi aloittaa uuden pelin.
+Peli päättyy, kun jommallakummalla pelaajalla on vähintään kolme voittoa ja
+vähintään kahden voiton johto. Esimerkiksi tilanteessa 3–2 peli jatkuu, mutta
+tilanteessa 3–1 se päättyy. Tasapelit eivät kasvata voittojen määrää.
+Päättyneen pelin jälkeen voi aloittaa uuden pelin.
 Web-käyttöliittymä näyttää pelattujen hyväksyttyjen kierrosten määrän.
 Tasapelit kasvattavat kierroslaskuria, mutta virheelliset tai päättyneen pelin
 jälkeiset siirrot eivät.
