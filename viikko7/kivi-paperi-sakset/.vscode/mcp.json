@@ -1,0 +1,15 @@
+{
+    "servers":  {
+                    "playwright":  {
+                                       "args":  [
+                                                    "-y",
+                                                    "@playwright/mcp@latest",
+                                                    "--browser",
+                                                    "chromium",
+                                                    "--isolated"
+                                                ],
+                                       "command":  "npx.cmd",
+                                       "type":  "stdio"
+                                   }
+                }
+}

@@ -74,6 +74,7 @@
       <button type="submit">Aloita uusi peli</button>
     </form>
   {% else %}
+    <p>Peli päättyy, kun pelaajalla on vähintään 3 voittoa ja vähintään 2 voiton johto.</p>
     <form action="{{ url_for('aloita') }}" method="post">
       <fieldset>
         <legend>Valitse pelimuoto</legend>
