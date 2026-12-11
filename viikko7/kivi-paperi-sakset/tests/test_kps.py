@@ -10,6 +10,7 @@ from kps_tekoaly import KPSTekoaly
 from kps_parempi_tekoaly import KPSParempiTekoaly
 from pelitehdas import luo_peli
 from tuomari import Tuomari
+from index import main
 
 
 class TestKiviPaperiSakset(unittest.TestCase):
@@ -43,6 +44,20 @@ class TestKiviPaperiSakset(unittest.TestCase):
         self.assertIs(type(luo_peli("b")), KPSTekoaly)
         self.assertIs(type(luo_peli("c")), KPSParempiTekoaly)
         self.assertIsNone(luo_peli("x"))
+
+    def test_konsolin_ohjeteksti_kuvaa_lopetussaannot(self):
+        tuloste = io.StringIO()
+        peli = Mock()
+
+        with patch("index.luo_peli", side_effect=lambda tyyppi: peli if tyyppi == "a" else None):
+            with patch("builtins.input", side_effect=["a", "x"]):
+                with redirect_stdout(tuloste):
+                    main()
+
+        teksti = tuloste.getvalue()
+        self.assertIn("vähintään kolme voittoa", teksti)
+        self.assertIn("vähintään kahden voiton johto", teksti)
+        self.assertIn("Virheellinen siirto eli jokin muu kuin k, p tai s", teksti)
 
     def test_yhteinen_pelaa_on_template_metodi(self):
         peliluokat = (
