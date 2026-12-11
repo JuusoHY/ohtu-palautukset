@@ -128,6 +128,18 @@ class TestKiviPaperiSakset(unittest.TestCase):
         self.assertEqual(tuomari.ekan_pisteet, 3)
         self.assertEqual(tuomari.tokan_pisteet, 3)
         self.assertEqual(tuomari.tasapelit, 1)
+        self.assertEqual(tuomari.kierroksia, 7)
+
+    def test_tuomarin_kierroslaskuri_aloittaa_nollasta_ja_laskee_tasapelit(self):
+        tuomari = Tuomari()
+        self.assertEqual(tuomari.kierroksia, 0)
+
+        tuomari.kirjaa_siirto("k", "s")
+        tuomari.kirjaa_siirto("k", "k")
+
+        self.assertEqual(tuomari.ekan_pisteet, 1)
+        self.assertEqual(tuomari.tasapelit, 1)
+        self.assertEqual(tuomari.kierroksia, 2)
 
     def test_viides_voitto_paataa_pelin(self):
         tuomari = Tuomari()

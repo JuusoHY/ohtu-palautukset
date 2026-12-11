@@ -7,6 +7,7 @@ class Tuomari:
         self.ekan_pisteet = 0
         self.tokan_pisteet = 0
         self.tasapelit = 0
+        self.kierroksia = 0
 
     @property
     def peli_paattynyt(self):
@@ -30,6 +31,7 @@ class Tuomari:
             self.ekan_pisteet = self.ekan_pisteet + 1
         else:
             self.tokan_pisteet = self.tokan_pisteet + 1
+        self.kierroksia = self.kierroksia + 1
 
     def __str__(self):
         return f"Pelitilanne: {self.ekan_pisteet} - {self.tokan_pisteet}\nTasapelit: {self.tasapelit}"

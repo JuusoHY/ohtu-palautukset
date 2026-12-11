@@ -27,6 +27,7 @@
     <h2>{{ pelimuodot[peli.pelimuoto] }}</h2>
     <p>Pelitilanne: {{ peli.tuomari.ekan_pisteet }} - {{ peli.tuomari.tokan_pisteet }}</p>
     <p>Tasapelit: {{ peli.tuomari.tasapelit }}</p>
+    <p>Kierroksia pelattu: {{ peli.tuomari.kierroksia }}</p>
 
     {% if peli.viimeisin_kierros %}
       <section class="viesti" aria-live="polite">

@@ -19,10 +19,12 @@ Human Versus Human Can Play And Score
 
 Human Versus Human Can Tie
     Start Game    Ihminen vastaan ihminen
+    Wait Until Page Contains    Kierroksia pelattu: 0
     Select From List By Value    id=ekan_siirto    p
     Select From List By Value    id=tokan_siirto    p
     Click Button    Pelaa kierros
     Wait Until Page Contains    Pelitilanne: 0 - 0
+    Wait Until Page Contains    Kierroksia pelattu: 1
     Wait Until Page Contains    Tasapelit: 1
     Wait Until Page Contains    Tasapeli.
 
@@ -65,6 +67,8 @@ New Game Resets The Score
     Wait Until Page Contains    Valitse pelimuoto
     Page Should Contain Element    id=pelimuoto
     Page Should Not Contain    Pelitilanne:
+    Start Game    Ihminen vastaan ihminen
+    Wait Until Page Contains    Kierroksia pelattu: 0
 
 Human Versus Human Ends At Five Wins
     Start Game    Ihminen vastaan ihminen
@@ -73,6 +77,7 @@ Human Versus Human Ends At Five Wins
         Select From List By Value    id=tokan_siirto    s
         Click Button    Pelaa kierros
         Wait Until Page Contains    Pelitilanne: ${score} - 0
+        Wait Until Page Contains    Kierroksia pelattu: ${score}
     END
     Wait Until Page Contains    Peli päättyi!
     Wait Until Page Contains    Lopputulos: 5 - 0

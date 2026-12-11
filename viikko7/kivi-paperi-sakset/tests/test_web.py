@@ -70,6 +70,7 @@ class TestWebPeli(unittest.TestCase):
         sivu = self.client.get("/").get_data(as_text=True)
         self.assertIn("Ensimmäisen pelaajan siirron pitää olla k, p tai s.", sivu)
         self.assertIn("Pelitilanne: 0 - 0", sivu)
+        self.assertIn("Kierroksia pelattu: 0", sivu)
 
         self.client.post(
             "/kierros",
@@ -78,14 +79,17 @@ class TestWebPeli(unittest.TestCase):
         sivu = self.client.get("/").get_data(as_text=True)
         self.assertIn("Toisen pelaajan siirron pitää olla k, p tai s.", sivu)
         self.assertIn("Pelitilanne: 0 - 0", sivu)
+        self.assertIn("Kierroksia pelattu: 0", sivu)
 
     def test_uusi_peli_palauttaa_pelimuodon_valintaan(self):
         self.aloita_peli("b")
+        self.client.post("/kierros", data={"ekan_siirto": "k"})
         self.client.post("/uusi-peli")
+        self.aloita_peli("b")
         sivu = self.client.get("/").get_data(as_text=True)
 
-        self.assertIn("Valitse pelimuoto", sivu)
-        self.assertNotIn("Pelitilanne:", sivu)
+        self.assertIn("Pelitilanne: 0 - 0", sivu)
+        self.assertIn("Kierroksia pelattu: 0", sivu)
 
     def test_viisi_voittoa_paattavat_pelin_kaikissa_pelimuodoissa(self):
         for pelimuoto in ("a", "b", "c"):
@@ -109,14 +113,34 @@ class TestWebPeli(unittest.TestCase):
                 self.assertEqual(max(map(int, tulos.groups())), 5)
                 self.assertIn("voitti pelin!", sivu)
                 self.assertNotIn('name="ekan_siirto"', sivu)
+                kierrokset = re.search(r"Kierroksia pelattu: (\d+)", sivu)
+                self.assertIsNotNone(kierrokset)
+                self.assertGreater(int(kierrokset.group(1)), 0)
 
                 pisteet_ennen = tulos.groups()
                 self.client.post("/kierros", data={"ekan_siirto": "k", "tokan_siirto": "s"})
                 sivu = self.client.get("/").get_data(as_text=True)
                 tulos_jalkeen = re.search(r"Pelitilanne: (\d+) - (\d+)", sivu)
+                kierrokset_jalkeen = re.search(r"Kierroksia pelattu: (\d+)", sivu)
 
                 self.assertIn("Peli on jo päättynyt", sivu)
                 self.assertEqual(tulos_jalkeen.groups(), pisteet_ennen)
+                self.assertEqual(kierrokset_jalkeen.group(1), kierrokset.group(1))
+
+    def test_kierroslaskuri_alkaa_nollasta_ja_kasvaa_kaikissa_pelimuodoissa(self):
+        for pelimuoto in ("a", "b", "c"):
+            with self.subTest(pelimuoto=pelimuoto):
+                self.client = app.test_client()
+                self.aloita_peli(pelimuoto)
+                sivu = self.client.get("/").get_data(as_text=True)
+                self.assertIn("Kierroksia pelattu: 0", sivu)
+
+                siirrot = {"ekan_siirto": "k"}
+                if pelimuoto == "a":
+                    siirrot["tokan_siirto"] = "s"
+                self.client.post("/kierros", data=siirrot)
+                sivu = self.client.get("/").get_data(as_text=True)
+                self.assertIn("Kierroksia pelattu: 1", sivu)
 
 
 if __name__ == "__main__":
