@@ -20,16 +20,35 @@ class KiviPaperiSakset(ABC):
             if not self._onko_ok_siirto(tokan_siirto):
                 break
 
-            tuomari.kirjaa_siirto(ekan_siirto, tokan_siirto)
-            self._kirjaa_ensimmaisen_siirto(ekan_siirto)
+            self.pelaa_kierros(ekan_siirto, tokan_siirto, tuomari)
 
             print(tuomari)
 
         print("Kiitos!")
         print(tuomari)
 
+    def pelaa_kierros(self, ekan_siirto, tokan_siirto=None, tuomari=None):
+        if not self._onko_ok_siirto(ekan_siirto):
+            raise ValueError("Ensimmäisen pelaajan siirron pitää olla k, p tai s.")
+
+        if tokan_siirto is None:
+            tokan_siirto = self._valitse_toisen_siirto(ekan_siirto)
+
+        if not self._onko_ok_siirto(tokan_siirto):
+            raise ValueError("Toisen pelaajan siirron pitää olla k, p tai s.")
+
+        if tuomari is None:
+            tuomari = Tuomari()
+
+        tuomari.kirjaa_siirto(ekan_siirto, tokan_siirto)
+        self._kirjaa_ensimmaisen_siirto(ekan_siirto)
+        return tokan_siirto
+
     def _ensimmaisen_siirto(self):
         return input("Ensimmäisen pelaajan siirto: ")
+
+    def _valitse_toisen_siirto(self, ensimmaisen_siirto):
+        raise ValueError("Toisen pelaajan siirto puuttuu.")
 
     @abstractmethod
     def _toisen_siirto(self, ensimmaisen_siirto):

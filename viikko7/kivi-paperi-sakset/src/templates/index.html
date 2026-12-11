@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="fi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kivi-paperi-sakset</title>
+  <style>
+    body { font-family: system-ui, sans-serif; line-height: 1.5; margin: 2rem auto; max-width: 42rem; padding: 0 1rem; }
+    fieldset { border: 1px solid #bbb; border-radius: .5rem; margin: 1rem 0; padding: 1rem; }
+    label { display: block; margin: .5rem 0; }
+    button, select { font: inherit; padding: .35rem .6rem; }
+    .viesti { background: #f1f5f9; border-radius: .4rem; padding: .75rem; }
+  </style>
+</head>
+<body>
+  <h1>Kivi-paperi-sakset</h1>
+
+  {% with viestit = get_flashed_messages() %}
+    {% if viestit %}
+      <ul class="viesti" role="status">
+        {% for viesti in viestit %}<li>{{ viesti }}</li>{% endfor %}
+      </ul>
+    {% endif %}
+  {% endwith %}
+
+  {% if peli %}
+    <h2>{{ pelimuodot[peli.pelimuoto] }}</h2>
+    <p>Pelitilanne: {{ peli.tuomari.ekan_pisteet }} - {{ peli.tuomari.tokan_pisteet }}</p>
+    <p>Tasapelit: {{ peli.tuomari.tasapelit }}</p>
+
+    {% if peli.viimeisin_kierros %}
+      <section class="viesti" aria-live="polite">
+        <p>Ensimmäisen pelaajan siirto: {{ peli.viimeisin_kierros.ekan_siirto }}</p>
+        {% if peli.pelimuoto != "a" %}
+          <p>Tietokone valitsi: {{ peli.viimeisin_kierros.tokan_siirto }}</p>
+        {% else %}
+          <p>Toisen pelaajan siirto: {{ peli.viimeisin_kierros.tokan_siirto }}</p>
+        {% endif %}
+        <strong>{{ peli.viimeisin_kierros.voittaja }}</strong>
+      </section>
+    {% endif %}
+
+    <form action="{{ url_for('kierros') }}" method="post">
+      <fieldset>
+        <legend>Kierroksen siirrot</legend>
+        <label for="ekan_siirto">Sinun siirtosi (k, p tai s)</label>
+        <select id="ekan_siirto" name="ekan_siirto" required>
+          <option value="k">Kivi</option>
+          <option value="p">Paperi</option>
+          <option value="s">Sakset</option>
+        </select>
+        {% if peli.pelimuoto == "a" %}
+          <label for="tokan_siirto">Toisen pelaajan siirto</label>
+          <select id="tokan_siirto" name="tokan_siirto" required>
+            <option value="k">Kivi</option>
+            <option value="p">Paperi</option>
+            <option value="s">Sakset</option>
+          </select>
+        {% endif %}
+        <button type="submit">Pelaa kierros</button>
+      </fieldset>
+    </form>
+
+    <form action="{{ url_for('uusi_peli') }}" method="post">
+      <button type="submit">Aloita uusi peli</button>
+    </form>
+  {% else %}
+    <form action="{{ url_for('aloita') }}" method="post">
+      <fieldset>
+        <legend>Valitse pelimuoto</legend>
+        <label for="pelimuoto">Pelaa</label>
+        <select id="pelimuoto" name="pelimuoto" required>
+          {% for tunnus, nimi in pelimuodot.items() %}
+            <option value="{{ tunnus }}">{{ nimi }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit">Aloita peli</button>
+      </fieldset>
+    </form>
+  {% endif %}
+</body>
+</html>

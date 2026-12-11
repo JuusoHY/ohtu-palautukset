@@ -1,0 +1,91 @@
+import unittest
+
+from web import app
+
+
+class TestWebPeli(unittest.TestCase):
+    def setUp(self):
+        app.config["TESTING"] = True
+        self.client = app.test_client()
+
+    def aloita_peli(self, pelimuoto):
+        return self.client.post("/aloita", data={"pelimuoto": pelimuoto})
+
+    def test_pelimuodot_voi_aloittaa(self):
+        for pelimuoto, nimi in (
+            ("a", "Ihminen vastaan ihminen"),
+            ("b", "Ihminen vastaan helppo tekoäly"),
+            ("c", "Ihminen vastaan parannettu tekoäly"),
+        ):
+            with self.subTest(pelimuoto=pelimuoto):
+                self.aloita_peli(pelimuoto)
+                vastaus = self.client.get("/")
+                self.assertIn(nimi, vastaus.get_data(as_text=True))
+
+    def test_ihminen_vastaan_ihminen_nayttaa_tasapelin(self):
+        self.aloita_peli("a")
+        self.client.post(
+            "/kierros",
+            data={"ekan_siirto": "k", "tokan_siirto": "s"},
+        )
+        vastaus = self.client.post(
+            "/kierros",
+            data={"ekan_siirto": "k", "tokan_siirto": "k"},
+        )
+
+        self.assertEqual(vastaus.status_code, 302)
+        sivu = self.client.get("/").get_data(as_text=True)
+        self.assertIn("Pelitilanne: 1 - 0", sivu)
+        self.assertIn("Tasapelit: 1", sivu)
+        self.assertIn("Tasapeli.", sivu)
+
+    def test_tietokoneen_siirto_tulos_ja_pisteet_nakyvat(self):
+        self.aloita_peli("b")
+        self.client.post("/kierros", data={"ekan_siirto": "k"})
+        sivu = self.client.get("/").get_data(as_text=True)
+
+        self.assertIn("Tietokone valitsi: paperi", sivu)
+        self.assertIn("Tietokone voitti kierroksen.", sivu)
+        self.assertIn("Pelitilanne: 0 - 1", sivu)
+
+    def test_parannettu_tekoaly_pelaa_ja_nayttaa_siirtonsa(self):
+        self.aloita_peli("c")
+        self.client.post("/kierros", data={"ekan_siirto": "p"})
+        sivu = self.client.get("/").get_data(as_text=True)
+
+        self.assertIn("Tietokone valitsi: kivi", sivu)
+        self.assertIn("Sinä voitit kierroksen.", sivu)
+        self.assertIn("Pelitilanne: 1 - 0", sivu)
+
+    def test_virheelliset_syotteet_eivat_kirjaa_kierrosta(self):
+        vastaus = self.client.post("/aloita", data={"pelimuoto": "x"})
+        self.assertEqual(vastaus.status_code, 302)
+        self.aloita_peli("a")
+
+        self.client.post(
+            "/kierros",
+            data={"ekan_siirto": "x", "tokan_siirto": "k"},
+        )
+        sivu = self.client.get("/").get_data(as_text=True)
+        self.assertIn("Ensimmäisen pelaajan siirron pitää olla k, p tai s.", sivu)
+        self.assertIn("Pelitilanne: 0 - 0", sivu)
+
+        self.client.post(
+            "/kierros",
+            data={"ekan_siirto": "k", "tokan_siirto": "x"},
+        )
+        sivu = self.client.get("/").get_data(as_text=True)
+        self.assertIn("Toisen pelaajan siirron pitää olla k, p tai s.", sivu)
+        self.assertIn("Pelitilanne: 0 - 0", sivu)
+
+    def test_uusi_peli_palauttaa_pelimuodon_valintaan(self):
+        self.aloita_peli("b")
+        self.client.post("/uusi-peli")
+        sivu = self.client.get("/").get_data(as_text=True)
+
+        self.assertIn("Valitse pelimuoto", sivu)
+        self.assertNotIn("Pelitilanne:", sivu)
+
+
+if __name__ == "__main__":
+    unittest.main()
