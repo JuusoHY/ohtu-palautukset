@@ -133,3 +133,39 @@ Kerro erikseen:
 5. Mikä yksi löydös kannattaa korjata seuraavaksi?
 
 Älä aloita korjauksia. Odota käyttäjän seuraavia ohjeita.
+
+## Tarkennus: koko projektin tarkastaminen
+
+Edellinen katselmointi aloitettiin git diff- ja git show
+-komennoilla. Se ei vastannut täysin tehtävänannon vaatimuksia.
+
+Noudata seuraavassa katselmoinnissa erityisesti näitä sääntöjä:
+
+1. ÄLÄ aloita git diff-, git show- tai git log -komennoilla.
+2. ÄLÄ rajaa tarkastelua viimeisimpiin muutoksiin.
+3. Listaa ensin kaikki projektin lähdekoodi- ja testitiedostot.
+4. Lue kaikki listatut tiedostot kokonaan.
+5. Tarkista myös projektin HTML-, konfiguraatio- ja testiskriptit.
+6. Tee katselmointi itse, ilman aliagentteja.
+7. Älä muuta projektin tiedostoja.
+8. Ilmoita JOKAISESTA löydöksestä tarkka tiedostopolku
+   ja NUMEERINEN riviväli, esimerkiksi src/web.py:35-48.
+9. Pelkkä tiedostonimen mainitseminen ei riitä.
+10. Älä merkitse tiedostoa kokonaan luetuksi, jos olet lukenut
+    siitä vain osan.
+11. Käsittele suunnitteluperiaatteet, testien laadun
+    ja tietoturvan havainnot erillisissä osioissa.
+12. Jos jossakin osa-alueessa ei ole huomautettavaa,
+    ilmoita se perusteluineen.
+13. Raportin lopussa tulee olla täydellinen luettelo
+    tarkastetuista tiedostoista.
+
+Tarkista myös uudelleen aiemmat kolme havaintoa:
+- pelitilojen mahdollinen muistivuoto
+- konsolipelin vanhentunut ohjeteksti
+- CSRF-suojauksen puuttuminen
+
+Vahvista niiden olemassaolo lähdekoodista.
+Älä oleta aiempaa raporttia automaattisesti oikeaksi.
+
+Älä tee korjauksia. Anna vain katselmointiraportti.
