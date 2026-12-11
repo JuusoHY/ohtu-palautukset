@@ -10,6 +10,8 @@ uv run python src/web.py
 
 Peli toimii paikallisesti osoitteessa http://127.0.0.1:5001. Valitse ensin
 pelimuoto: ihminen vastaan ihminen, helppo tekoäly tai parannettu tekoäly.
+Peli päättyy, kun jompikumpi pelaaja saavuttaa viisi voittoa. Tasapelit eivät
+kasvata voittojen määrää. Päättyneen pelin jälkeen voi aloittaa uuden pelin.
 
 ## Konsolipelin käynnistäminen
 

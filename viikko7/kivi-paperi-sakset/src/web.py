@@ -23,9 +23,27 @@ def _hae_peli():
     return _pelit.get(session.get("peli_id"))
 
 
+def _voittajan_teksti(peli):
+    voittaja = peli["tuomari"].voittaja
+    if voittaja is None:
+        return None
+
+    if peli["pelimuoto"] == "a":
+        nimi = "Ensimmäinen pelaaja" if voittaja == "eka" else "Toinen pelaaja"
+    else:
+        nimi = "Sinä" if voittaja == "eka" else "Tietokone"
+    return f"{nimi} voitti pelin!"
+
+
 @app.get("/")
 def etusivu():
-    return render_template("index.html", peli=_hae_peli(), pelimuodot=_PELIMUODOT)
+    peli = _hae_peli()
+    return render_template(
+        "index.html",
+        peli=peli,
+        pelimuodot=_PELIMUODOT,
+        voittajan_teksti=_voittajan_teksti(peli) if peli is not None else None,
+    )
 
 
 @app.post("/aloita")

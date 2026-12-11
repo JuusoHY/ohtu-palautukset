@@ -1,3 +1,4 @@
+import re
 import unittest
 
 from web import app
@@ -85,6 +86,37 @@ class TestWebPeli(unittest.TestCase):
 
         self.assertIn("Valitse pelimuoto", sivu)
         self.assertNotIn("Pelitilanne:", sivu)
+
+    def test_viisi_voittoa_paattavat_pelin_kaikissa_pelimuodoissa(self):
+        for pelimuoto in ("a", "b", "c"):
+            with self.subTest(pelimuoto=pelimuoto):
+                self.client = app.test_client()
+                self.aloita_peli(pelimuoto)
+
+                for _ in range(20):
+                    siirrot = {"ekan_siirto": "k"}
+                    if pelimuoto == "a":
+                        siirrot["tokan_siirto"] = "s"
+                    self.client.post("/kierros", data=siirrot)
+                    sivu = self.client.get("/").get_data(as_text=True)
+                    if "Peli päättyi!" in sivu:
+                        break
+                else:
+                    self.fail(f"Pelimuoto {pelimuoto} ei päättynyt viiteen voittoon.")
+
+                tulos = re.search(r"Pelitilanne: (\d+) - (\d+)", sivu)
+                self.assertIsNotNone(tulos)
+                self.assertEqual(max(map(int, tulos.groups())), 5)
+                self.assertIn("voitti pelin!", sivu)
+                self.assertNotIn('name="ekan_siirto"', sivu)
+
+                pisteet_ennen = tulos.groups()
+                self.client.post("/kierros", data={"ekan_siirto": "k", "tokan_siirto": "s"})
+                sivu = self.client.get("/").get_data(as_text=True)
+                tulos_jalkeen = re.search(r"Pelitilanne: (\d+) - (\d+)", sivu)
+
+                self.assertIn("Peli on jo päättynyt", sivu)
+                self.assertEqual(tulos_jalkeen.groups(), pisteet_ennen)
 
 
 if __name__ == "__main__":

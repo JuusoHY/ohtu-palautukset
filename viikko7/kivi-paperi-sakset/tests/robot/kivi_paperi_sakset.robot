@@ -66,6 +66,23 @@ New Game Resets The Score
     Page Should Contain Element    id=pelimuoto
     Page Should Not Contain    Pelitilanne:
 
+Human Versus Human Ends At Five Wins
+    Start Game    Ihminen vastaan ihminen
+    FOR    ${score}    IN RANGE    1    6
+        Select From List By Value    id=ekan_siirto    k
+        Select From List By Value    id=tokan_siirto    s
+        Click Button    Pelaa kierros
+        Wait Until Page Contains    Pelitilanne: ${score} - 0
+    END
+    Wait Until Page Contains    Peli päättyi!
+    Wait Until Page Contains    Lopputulos: 5 - 0
+    Wait Until Page Contains    Ensimmäinen pelaaja voitti pelin!
+    Page Should Not Contain Element    id=ekan_siirto
+    Page Should Not Contain Button    Pelaa kierros
+    Click Button    Aloita uusi peli
+    Wait Until Page Contains Element    id=pelimuoto
+    Page Should Not Contain    Pelitilanne:
+
 *** Keywords ***
 Reset Game
     Go To    ${BASE_URL}

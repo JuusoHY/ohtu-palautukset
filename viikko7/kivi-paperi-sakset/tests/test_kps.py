@@ -58,6 +58,15 @@ class TestKiviPaperiSakset(unittest.TestCase):
 
         self.assertIn("Pelitilanne: 0 - 0", tuloste)
 
+    def test_konsolipeli_loppuu_viiteen_voittoon(self):
+        tuloste = self._pelin_tuloste(
+            KPSPelaajaVsPelaaja(),
+            ["k", "s"] * 5
+        )
+
+        self.assertIn("Pelitilanne: 5 - 0", tuloste)
+        self.assertIn("Pelaaja 1 voitti pelin!", tuloste)
+
     def test_helppo_tekoaly_pelaa_vuorotellen(self):
         tuloste = self._pelin_tuloste(
             KPSTekoaly(),
@@ -119,6 +128,53 @@ class TestKiviPaperiSakset(unittest.TestCase):
         self.assertEqual(tuomari.ekan_pisteet, 3)
         self.assertEqual(tuomari.tokan_pisteet, 3)
         self.assertEqual(tuomari.tasapelit, 1)
+
+    def test_viides_voitto_paataa_pelin(self):
+        tuomari = Tuomari()
+
+        for _ in range(4):
+            tuomari.kirjaa_siirto("k", "s")
+
+        self.assertFalse(tuomari.peli_paattynyt)
+        self.assertIsNone(tuomari.voittaja)
+
+        tuomari.kirjaa_siirto("k", "s")
+
+        self.assertTrue(tuomari.peli_paattynyt)
+        self.assertEqual(tuomari.voittaja, "eka")
+
+        toinen_tuomari = Tuomari()
+        for _ in range(5):
+            toinen_tuomari.kirjaa_siirto("k", "p")
+
+        self.assertTrue(toinen_tuomari.peli_paattynyt)
+        self.assertEqual(toinen_tuomari.voittaja, "toka")
+
+    def test_tasapelit_eivat_kasvata_voittoja_eivatka_paata_pelia(self):
+        tuomari = Tuomari()
+
+        for _ in range(5):
+            tuomari.kirjaa_siirto("k", "k")
+
+        self.assertEqual(tuomari.ekan_pisteet, 0)
+        self.assertEqual(tuomari.tokan_pisteet, 0)
+        self.assertEqual(tuomari.tasapelit, 5)
+        self.assertFalse(tuomari.peli_paattynyt)
+
+    def test_kierroksia_ei_voi_pelata_paattyneen_pelin_jalkeen(self):
+        peli = KPSTekoaly()
+        tekoaly = Mock()
+        peli._tekoaly = tekoaly
+        tuomari = Tuomari()
+        for _ in range(5):
+            tuomari.kirjaa_siirto("k", "s")
+
+        with self.assertRaisesRegex(ValueError, "Peli on jo päättynyt"):
+            peli.pelaa_kierros("k", tuomari=tuomari)
+
+        tekoaly.anna_siirto.assert_not_called()
+        self.assertEqual(tuomari.ekan_pisteet, 5)
+        self.assertEqual(tuomari.tokan_pisteet, 0)
 
 
 if __name__ == "__main__":

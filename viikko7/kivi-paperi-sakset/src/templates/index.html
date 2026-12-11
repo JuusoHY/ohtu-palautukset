@@ -40,26 +40,34 @@
       </section>
     {% endif %}
 
-    <form action="{{ url_for('kierros') }}" method="post">
-      <fieldset>
-        <legend>Kierroksen siirrot</legend>
-        <label for="ekan_siirto">Sinun siirtosi (k, p tai s)</label>
-        <select id="ekan_siirto" name="ekan_siirto" required>
-          <option value="k">Kivi</option>
-          <option value="p">Paperi</option>
-          <option value="s">Sakset</option>
-        </select>
-        {% if peli.pelimuoto == "a" %}
-          <label for="tokan_siirto">Toisen pelaajan siirto</label>
-          <select id="tokan_siirto" name="tokan_siirto" required>
+    {% if peli.tuomari.peli_paattynyt %}
+      <section class="viesti" role="status">
+        <h3>Peli päättyi!</h3>
+        <p>Lopputulos: {{ peli.tuomari.ekan_pisteet }} - {{ peli.tuomari.tokan_pisteet }}</p>
+        <strong>{{ voittajan_teksti }}</strong>
+      </section>
+    {% else %}
+      <form action="{{ url_for('kierros') }}" method="post">
+        <fieldset>
+          <legend>Kierroksen siirrot</legend>
+          <label for="ekan_siirto">Sinun siirtosi (k, p tai s)</label>
+          <select id="ekan_siirto" name="ekan_siirto" required>
             <option value="k">Kivi</option>
             <option value="p">Paperi</option>
             <option value="s">Sakset</option>
           </select>
-        {% endif %}
-        <button type="submit">Pelaa kierros</button>
-      </fieldset>
-    </form>
+          {% if peli.pelimuoto == "a" %}
+            <label for="tokan_siirto">Toisen pelaajan siirto</label>
+            <select id="tokan_siirto" name="tokan_siirto" required>
+              <option value="k">Kivi</option>
+              <option value="p">Paperi</option>
+              <option value="s">Sakset</option>
+            </select>
+          {% endif %}
+          <button type="submit">Pelaa kierros</button>
+        </fieldset>
+      </form>
+    {% endif %}
 
     <form action="{{ url_for('uusi_peli') }}" method="post">
       <button type="submit">Aloita uusi peli</button>
